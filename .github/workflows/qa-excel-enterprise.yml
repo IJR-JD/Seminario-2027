@@ -34,3 +34,7 @@ jobs:
           set -o pipefail
           python test_browser.py | tee browser-qa.log
           grep -F 'PASS Three.js scene state' browser-qa.log
+      - name: Static browser game acceptance
+        run: |
+          curl -fsSL --retry 2 --max-time 25 https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js -o xlsx.full.min.js
+          python test_pages.py
