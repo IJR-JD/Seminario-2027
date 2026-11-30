@@ -76,6 +76,15 @@ jobs:
       - name: Probe original ManimCE MP4 URLs (external availability)
         continue-on-error: true
         run: node scripts/qa-video-urls.mjs
+      - name: Bundle Excel Enterprise browser dependencies
+        run: |
+          set -eu
+          cd projects/excel-enterprise-3d
+          npm pack three@0.160.1 --silent
+          tar -xzf three-0.160.1.tgz package/build/three.module.js
+          cp package/build/three.module.js .
+          rm -rf package three-0.160.1.tgz
+          curl -fsSL --retry 2 --max-time 25 https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js -o xlsx.full.min.js || rm -f xlsx.full.min.js
       - uses: actions/configure-pages@v5
         with:
           enablement: true
