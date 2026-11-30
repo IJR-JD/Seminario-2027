@@ -1,0 +1,36 @@
+name: QA Excel Enterprise 3D
+on:
+  pull_request:
+    paths:
+      - 'projects/excel-enterprise-3d/**'
+      - '.github/workflows/qa-excel-enterprise.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  prototype:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: projects/excel-enterprise-3d
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: python -m pip install -r requirements.txt playwright
+      - run: python -m playwright install --with-deps chromium
+      - name: Install pinned Three.js
+        run: |
+          npm pack three@0.160.1 --silent
+          tar -xzf three-0.160.1.tgz package/build/three.module.js
+          cp package/build/three.module.js .
+      - run: python -m unittest -v test_server
+      - name: Real XLSX, independent browsers and WebGL scene
+        run: |
+          set -o pipefail
+          python test_browser.py | tee browser-qa.log
+          grep -F 'PASS Three.js scene state' browser-qa.log
